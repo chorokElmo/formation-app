@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+{% block title %}Accueil — FormationApp{% endblock %}
+
+{% block head %}
+<style>
+  /* ── Hero ── */
+  .hero {
+    padding: 5rem 0 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Glowing blob behind hero */
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(232,255,72,0.07) 0%, transparent 70%);
+    top: -100px; left: -100px;
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(255,107,107,0.05) 0%, transparent 70%);
+    top: 50px; right: 0;
+    pointer-events: none;
+  }
+
+  .hero-inner { position: relative; z-index: 1; }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--fm); font-size: 0.78rem; color: var(--accent);
+    background: rgba(232,255,72,0.08);
+    border: 1px solid rgba(232,255,72,0.2);
+    padding: 0.35rem 0.85rem; border-radius: 20px;
+    margin-bottom: 1.75rem; letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent); border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  .hero-title {
+    font-family: var(--fd);
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+    max-width: 750px;
+  }
+
+  .hero-title .accent-word {
+    color: var(--accent);
+    position: relative;
+    display: inline-block;
+  }
+
+  .hero-subtitle {
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 540px;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: #0b0c10;
+    font-family: var(--fd); font-weight: 700; font-size: 0.9rem;
+    padding: 0.75rem 1.6rem; border-radius: 10px;
+    text-decoration: none; letter-spacing: -0.01em;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    box-shadow: 0 0 0 0 rgba(232,255,72,0.4);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(232,255,72,0.25);
+    background: #f0ff6e;
+  }
+  .btn-primary svg { width: 16px; height: 16px; }
+
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--muted); font-size: 0.9rem;
+    padding: 0.75rem 1.4rem; border-radius: 10px;
+    border: 1px solid var(--border2);
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .btn-secondary:hover { color: var(--text); border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.04); }
+
+  /* ── Stats bar ── */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin: 4rem 0;
+  }
+  .stat {
+    background: var(--bg2);
+    padding: 1.75rem 2rem;
+    transition: background 0.2s;
+  }
+  .stat:hover { background: var(--bg3); }
+  .stat-number {
+    font-family: var(--fd); font-size: 2.8rem;
+    font-weight: 800; color: var(--text);
+    letter-spacing: -0.04em; line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+  .stat-number span { color: var(--accent); }
+  .stat-label { font-size: 0.85rem; color: var(--muted); font-weight: 300; }
+
+  /* ── Section header ── */
+  .section-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title {
+    font-family: var(--fd); font-size: 1.5rem;
+    font-weight: 700; color: var(--text);
+    letter-spacing: -0.03em;
+  }
+  .section-link {
+    font-size: 0.85rem; color: var(--accent);
+    text-decoration: none; display: flex; align-items: center; gap: 5px;
+    transition: gap 0.2s;
+  }
+  .section-link:hover { gap: 8px; }
+
+  /* ── Featured cards ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+    padding-bottom: 5rem;
+  }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--rl);
+    padding: 1.75rem;
+    display: flex; flex-direction: column;
+    transition: border-color 0.25s, transform 0.25s, background 0.25s;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .card:hover { border-color: var(--border2); transform: translateY(-3px); background: var(--bg3); }
+  .card:hover::before { opacity: 1; }
+
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+  .card-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: rgba(232,255,72,0.08); border: 1px solid rgba(232,255,72,0.15);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+
+  .card-title {
+    font-family: var(--fd); font-size: 1.05rem;
+    font-weight: 700; color: var(--text);
+    letter-spacing: -0.02em; margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+  .card-meta {
+    font-size: 0.8rem; color: var(--muted);
+    margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.75rem;
+  }
+  .card-meta-dot { width: 3px; height: 3px; background: var(--subtle); border-radius: 50%; }
+
+  .card-technos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .card-technos .tag:hover { border-color: var(--border2); color: var(--text); }
+
+  /* ── CTA band ── */
+  .cta-band {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--rl);
+    padding: 3rem 2.5rem;
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-band::after {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(232,255,72,0.06) 0%, transparent 70%);
+    right: -50px; top: 50%; transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .cta-band-text h3 { font-family: var(--fd); font-size: 1.4rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 0.4rem; }
+  .cta-band-text p { color: var(--muted); font-size: 0.9rem; font-weight: 300; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="a1">
+        <span class="hero-eyebrow">Plateforme de formation</span>
+      </div>
+      <h1 class="hero-title a2">
+        Développez vos<br>
+        compétences <span class="accent-word">tech</span><br>
+        dès aujourd'hui.
+      </h1>
+      <p class="hero-subtitle a3">
+        Découvrez nos formations professionnelles en développement, DevOps, data science et cybersécurité — conçues pour vous propulser dans l'industrie.
+      </p>
+      <div class="hero-actions a4">
+        <a href="/formations" class="btn-primary">
+          Voir les formations
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 8h10M9 4l4 4-4 4"/>
+          </svg>
+        </a>
+        <a href="#apropos" class="btn-secondary">En savoir plus</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-bar a4">
+    <div class="stat">
+      <div class="stat-number">{{ formations|length }}<span>+</span></div>
+      <div class="stat-label">Formations disponibles</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">100<span>%</span></div>
+      <div class="stat-label">En ligne & accessibles</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">24<span>/7</span></div>
+      <div class="stat-label">Support continu</div>
+    </div>
+  </div>
+
+  <!-- FEATURED FORMATIONS -->
+  <div class="section-head a5">
+    <h2 class="section-title">Formations en vedette</h2>
+    <a href="/formations" class="section-link">Tout voir →</a>
+  </div>
+
+  <div class="cards-grid">
+    {% set icons = ['💻','🚀','📊','🔒','📱'] %}
+    {% for f in formations[:3] %}
+    <div class="card a{{ loop.index + 4 }}">
+      <div class="card-top">
+        <div class="card-icon">{{ icons[loop.index0] }}</div>
+        <span class="badge badge-{{ f.niveau|lower|replace(' ','') }}">{{ f.niveau }}</span>
+      </div>
+      <h3 class="card-title">{{ f.titre }}</h3>
+      <div class="card-meta">
+        <span>⏱ {{ f.duree }}</span>
+        <span class="card-meta-dot"></span>
+        <span>{{ f.technos|length }} technologies</span>
+      </div>
+      <div class="card-technos">
+        {% for t in f.technos[:4] %}
+        <span class="tag">{{ t }}</span>
+        {% endfor %}
+        {% if f.technos|length > 4 %}
+        <span class="tag">+{{ f.technos|length - 4 }}</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- CTA BAND -->
+  <div class="cta-band a5" id="apropos">
+    <div class="cta-band-text">
+      <h3>Prêt à commencer votre parcours ?</h3>
+      <p>Explorez toutes nos formations et choisissez celle qui correspond à vos objectifs.</p>
+    </div>
+    <a href="/formations" class="btn-primary">
+      Explorer les formations
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+        <path d="M3 8h10M9 4l4 4-4 4"/>
+      </svg>
+    </a>
+  </div>
+
+</div>
+{% endblock %}
